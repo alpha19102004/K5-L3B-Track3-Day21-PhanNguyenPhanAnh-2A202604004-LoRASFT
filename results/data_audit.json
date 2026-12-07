@@ -1,0 +1,423 @@
+{
+  "read": 1058,
+  "after_verdict_filter": 782,
+  "after_dedupe": 727,
+  "track": "logix",
+  "seed": 21,
+  "files": {
+    "tasks.jsonl": {
+      "sha256": "53e626fcba3b3079796f564f8aea2f3853732a7f410d6c4f152ac6807dc763ea"
+    },
+    "trajectories.jsonl": {
+      "sha256": "204004e24e9628dd89eacef041dcb0684ffa6c5ec86d9669a215dab9f3604dc2"
+    }
+  },
+  "splits": {
+    "tool": {
+      "train": 360,
+      "dev": 60
+    },
+    "sql": {
+      "train": 360,
+      "dev": 60
+    }
+  },
+  "trajectories_by_contract": {
+    "tool": 360,
+    "sql": 367
+  },
+  "rows_by_contract": {
+    "tool": 1040,
+    "sql": 367
+  },
+  "train_dev_task_overlap": 0,
+  "training_rows_outside_train": 0,
+  "sql_answer_groups": 113,
+  "sql_answer_group_overlap": 0,
+  "rechecked_trajectories": 727,
+  "checker_failures": [],
+  "sampled_pass_trajectories": [
+    {
+      "task_id": "A-0241",
+      "contract": "tool",
+      "family": "lookup",
+      "source": "expert",
+      "user": "Kiểm tra giúp mình lô LX0205 với.",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_shipment",
+                "arguments": {
+                  "shipment_id": "LX-0205"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "get_shipment",
+          "content": "{\"id\": \"LX-0205\", \"customer_id\": \"C-003\", \"origin_hub\": \"DN1\", \"dest_city\": \"Vinh\", \"status\": \"delivered\", \"cold_chain\": 0, \"weight_kg\": 250, \"promised_date\": \"2027-03-09\", \"vehicle_id\": \"XL-39\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "Lô LX-0205 đang ở trạng thái delivered, xuất phát từ hub DN1 đi Vinh, xe: XL-39."
+        }
+      ]
+    },
+    {
+      "task_id": "B-0084",
+      "contract": "sql",
+      "family": "heavy_cold",
+      "source": "expert",
+      "user": "Có bao nhiêu lô cold chain trên 1800 kg?",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "```sql\nSELECT COUNT(*) FROM shipments WHERE cold_chain = 1 AND weight_kg > 1800;\n```"
+        }
+      ]
+    },
+    {
+      "task_id": "B-0451",
+      "contract": "sql",
+      "family": "avg_weight_city",
+      "source": "expert",
+      "user": "Average weight_kg của lô delivered đi Đà Nẵng?",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "```sql\nSELECT AVG(weight_kg) FROM shipments WHERE dest_city = 'Đà Nẵng' AND status = 'delivered';\n```"
+        }
+      ]
+    },
+    {
+      "task_id": "B-0381",
+      "contract": "sql",
+      "family": "due_before",
+      "source": "expert",
+      "user": "Liệt kê lô status in_transit với promised_date < '2027-03-13'.",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "```sql\nSELECT id FROM shipments WHERE status = 'in_transit' AND promised_date < '2027-03-13';\n```"
+        }
+      ]
+    },
+    {
+      "task_id": "A-0396",
+      "contract": "tool",
+      "family": "reassign_notify",
+      "source": "expert",
+      "user": "Đổi xe cho LX-0440 và báo khách qua Zalo là sẽ giao lại.",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_shipment",
+                "arguments": {
+                  "shipment_id": "LX-0440"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "get_shipment",
+          "content": "{\"id\": \"LX-0440\", \"customer_id\": \"C-009\", \"origin_hub\": \"HP1\", \"dest_city\": \"Cần Thơ\", \"status\": \"in_transit\", \"cold_chain\": 1, \"weight_kg\": 900, \"promised_date\": \"2027-03-01\", \"vehicle_id\": \"XL-29\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "find_vehicles",
+                "arguments": {
+                  "hub": "HP1",
+                  "vehicle_type": "reefer",
+                  "min_capacity_kg": 900
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "find_vehicles",
+          "content": "[{\"vehicle_id\": \"XL-27\", \"type\": \"reefer\", \"capacity_kg\": 1500}, {\"vehicle_id\": \"XL-32\", \"type\": \"reefer\", \"capacity_kg\": 2500}]"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "assign_vehicle",
+                "arguments": {
+                  "shipment_id": "LX-0440",
+                  "vehicle_id": "XL-27"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "assign_vehicle",
+          "content": "{\"ok\": true, \"shipment_id\": \"LX-0440\", \"vehicle_id\": \"XL-27\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "notify_customer",
+                "arguments": {
+                  "shipment_id": "LX-0440",
+                  "channel": "zalo",
+                  "message": "Lô LX-0440 đã được đổi sang xe XL-27, sẽ giao lại sớm."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "notify_customer",
+          "content": "{\"ok\": true, \"sent_via\": \"zalo\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "Đã gán xe XL-27 (reefer) cho lô LX-0440 và báo khách qua zalo."
+        }
+      ]
+    },
+    {
+      "task_id": "B-0165",
+      "contract": "sql",
+      "family": "due_before",
+      "source": "expert",
+      "user": "Liệt kê lô status in_transit với promised_date < '2027-03-08'.",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "```sql\nSELECT id FROM shipments WHERE status = 'in_transit' AND promised_date < '2027-03-08';\n```"
+        }
+      ]
+    },
+    {
+      "task_id": "A-0312",
+      "contract": "tool",
+      "family": "reassign_notify",
+      "source": "expert",
+      "user": "Lô lx-0474 trễ: đổi xe phù hợp rồi nhắn khách qua Email giúp tôi.",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_shipment",
+                "arguments": {
+                  "shipment_id": "LX-0474"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "get_shipment",
+          "content": "{\"id\": \"LX-0474\", \"customer_id\": \"C-028\", \"origin_hub\": \"HN1\", \"dest_city\": \"Cần Thơ\", \"status\": \"in_transit\", \"cold_chain\": 0, \"weight_kg\": 3500, \"promised_date\": \"2027-03-27\", \"vehicle_id\": \"XL-08\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "find_vehicles",
+                "arguments": {
+                  "hub": "HN1",
+                  "vehicle_type": "truck",
+                  "min_capacity_kg": 3500
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "find_vehicles",
+          "content": "[{\"vehicle_id\": \"XL-07\", \"type\": \"truck\", \"capacity_kg\": 5000}]"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "assign_vehicle",
+                "arguments": {
+                  "shipment_id": "LX-0474",
+                  "vehicle_id": "XL-07"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "assign_vehicle",
+          "content": "{\"ok\": true, \"shipment_id\": \"LX-0474\", \"vehicle_id\": \"XL-07\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "notify_customer",
+                "arguments": {
+                  "shipment_id": "LX-0474",
+                  "channel": "email",
+                  "message": "Lô LX-0474 đã được đổi sang xe XL-07, sẽ giao lại sớm."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "notify_customer",
+          "content": "{\"ok\": true, \"sent_via\": \"email\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "Đã gán xe XL-07 (truck) cho lô LX-0474 và báo khách qua email."
+        }
+      ]
+    },
+    {
+      "task_id": "B-0159",
+      "contract": "sql",
+      "family": "customer_ships",
+      "source": "expert",
+      "user": "Liệt kê mã các lô của khách hàng Sông Hàn.",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "```sql\nSELECT s.id FROM shipments s JOIN customers c ON s.customer_id = c.id WHERE c.name = 'Sông Hàn';\n```"
+        }
+      ]
+    },
+    {
+      "task_id": "B-0207",
+      "contract": "sql",
+      "family": "customer_ships",
+      "source": "expert",
+      "user": "Liệt kê mã các lô của khách hàng Vạn Xuân.",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "```sql\nSELECT s.id FROM shipments s JOIN customers c ON s.customer_id = c.id WHERE c.name = 'Vạn Xuân';\n```"
+        }
+      ]
+    },
+    {
+      "task_id": "A-0263",
+      "contract": "tool",
+      "family": "cancel",
+      "source": "expert",
+      "user": "Khách muốn cancel lô lô 108.",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_shipment",
+                "arguments": {
+                  "shipment_id": "LX-0108"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "get_shipment",
+          "content": "{\"id\": \"LX-0108\", \"customer_id\": \"C-012\", \"origin_hub\": \"HP1\", \"dest_city\": \"Cần Thơ\", \"status\": \"late\", \"cold_chain\": 0, \"weight_kg\": 600, \"promised_date\": \"2027-03-17\", \"vehicle_id\": \"XL-20\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "update_status",
+                "arguments": {
+                  "shipment_id": "LX-0108",
+                  "status": "cancelled"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "update_status",
+          "content": "{\"ok\": true, \"shipment_id\": \"LX-0108\", \"status\": \"cancelled\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "Đã huỷ lô LX-0108."
+        }
+      ]
+    }
+  ],
+  "tokenizer": "Qwen/Qwen3-0.6B",
+  "token_stats": {
+    "tool": {
+      "n": 1040,
+      "p50": 1068,
+      "p95": 1329,
+      "max": 1428,
+      "tokens": 1118648,
+      "supervised_tokens": 34400,
+      "supervised_share": 0.0308
+    },
+    "sql": {
+      "n": 367,
+      "p50": 283,
+      "p95": 304,
+      "max": 311,
+      "tokens": 105425,
+      "supervised_tokens": 11629,
+      "supervised_share": 0.1103
+    }
+  }
+}

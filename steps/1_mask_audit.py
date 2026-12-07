@@ -82,7 +82,8 @@ if a.mode == "decision":
     assert align["ok"], "the inference prompt must be a prefix of the training text"
 
 (ROOT / "results").mkdir(exist_ok=True)
-(ROOT / "results" / "mask_audit.json").write_text(json.dumps(
+audit_name = "mask_audit.json" if a.mode == "decision" else f"mask_audit-{a.mode}.json"
+(ROOT / "results" / audit_name).write_text(json.dumps(
     {"task_id": traj["task_id"], "step": row["step"], "mode": a.mode, "n_tokens": len(ex.input_ids),
      "n_supervised": ex.n_supervised, "supervised_text": sup_text, "per_mode": counts,
      "prompt_alignment_ok": align["ok"], "position_check": pos, "pool_report": report},

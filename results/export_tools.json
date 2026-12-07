@@ -1,0 +1,14 @@
+{
+  "llama_tag": "b12977",
+  "version_output": "version: 1.1.1-dev (build 12977, commit 1579b0254)\nbuilt with GNU 13.3.0 for Linux x86_64\n",
+  "libc": [
+    "glibc",
+    "2.41"
+  ],
+  "tools": {
+    "quantize": "/workspace/.llama-bin/llama-b12977/llama-quantize",
+    "server": "/workspace/.llama-bin/llama-b12977/llama-server",
+    "convert": "/workspace/.llama.cpp/convert_hf_to_gguf.py",
+    "src": "/workspace/.llama.cpp"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "notebook_url": "https://colab.research.google.com/drive/1I0ssZlAj30E-MUoLpTVwZL5RYyRGPCsT",
+  "notebook_uploaded": true,
+  "gpu_request": "T4",
+  "gpu_status": "unavailable",
+  "gpu_error": "No backend with GPU available. Would you like to use a runtime with no accelerator?",
+  "cpu_runtime_connected": true,
+  "observed_cpu_runtime_ram": "1.14 GB/12.67 GB",
+  "source_zip": "out/lab21-colab-input.zip",
+  "source_zip_bytes": 164377,
+  "source_zip_upload_confirmed": false,
+  "last_action": "Clicked Choose Files in the first code cell; the resulting window could not be inspected.",
+  "automation_error": "could not capture accessibility state for browser window 66502",
+  "training_started": false
+}

@@ -1,0 +1,10 @@
+{
+  "rows": 32,
+  "seed": 21,
+  "full_projection_wall_s": 78.6,
+  "sparse_projection_wall_s": 35.2,
+  "speedup": 2.233,
+  "same_dataset": true,
+  "same_supervision": true,
+  "validation": "tests/test_sparse_loss.py compares causal loss and parameter gradients"
+}

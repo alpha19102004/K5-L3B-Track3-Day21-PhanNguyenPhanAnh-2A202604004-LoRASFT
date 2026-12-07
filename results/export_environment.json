@@ -1,0 +1,8 @@
+{
+    "platform":  "Windows",
+    "llama_tag":  "b12977",
+    "backend":  "vulkan",
+    "binary":  ".llama-bin/llama-server.exe",
+    "status":  "blocked",
+    "error":  "Program \u0027llama-server.exe\u0027 failed to run: An Application Control policy has blocked this fileAt line:4 char:18\r\n+ try { $version = \u0026 .llama-bin/llama-server.exe --version 2\u003e\u00261; $probe ...\r\n+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~."
+}

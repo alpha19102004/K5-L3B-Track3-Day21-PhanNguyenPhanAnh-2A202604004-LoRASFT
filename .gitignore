@@ -7,6 +7,9 @@ out/
 .llama-bin/
 !results/.gitkeep
 .venv*/
+.runtime/
+.cache/
+*.log
 .DS_Store
 data/custom/
 examples/free/orders.jsonl

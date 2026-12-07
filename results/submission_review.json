@@ -1,0 +1,14 @@
+{
+  "experiments": "COMPLETE",
+  "raw_trial_runs_checked": 7,
+  "dev_ids_and_decoding_settings": "PASS",
+  "data_hashes_and_held_out": "PASS",
+  "adapter_matches_training_metadata": "PASS",
+  "artifact_sha256": "PASS",
+  "notebook_embedded_documents": "PASS",
+  "submission_remaining": [
+    "share adapter/GGUF on HF or Drive and add public or accessible links",
+    "commit/push the results and final documents",
+    "confirm LMS submission"
+  ]
+}

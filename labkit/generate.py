@@ -53,7 +53,8 @@ def parse(text: str) -> Reply:
 class HFBackend:
     name = "hf"
 
-    def __init__(self, model_id: str = "Qwen/Qwen3-0.6B", adapter: str | None = None, device: str | None = None):
+    def __init__(self, model_id: str = "Qwen/Qwen3-0.6B", adapter: str | None = None, device: str | None = None,
+                 merge_adapter: bool = False):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         from .device import pick
@@ -71,8 +72,12 @@ class HFBackend:
         if adapter:
             from peft import PeftModel
             model = PeftModel.from_pretrained(model, adapter)
+            if merge_adapter:
+                model = model.merge_and_unload(safe_merge=True)
         self.model = model.eval()
         self.label = model_id + (f" + {adapter}" if adapter else "")
+        if adapter and merge_adapter:
+            self.label += " (merged)"
 
     def chat(self, batch: list[list[dict]], contract: str, temperature: float = 0.0,
              max_new_tokens: int = 160, seed: int = 0, tools="auto") -> list[Reply]:

@@ -19,6 +19,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+import zipfile
 from pathlib import Path
 
 from .data import ROOT
@@ -42,6 +43,10 @@ def merge(adapter_dir: str, out_dir: str, model_id: str = "Qwen/Qwen3-0.6B") -> 
 def llama_tools() -> dict:
     """Find convert_hf_to_gguf.py, llama-quantize and llama-server; explain how to get them if missing."""
     found = {"quantize": shutil.which("llama-quantize"), "server": shutil.which("llama-server")}
+    suffix = ".exe" if platform.system() == "Windows" else ""
+    for key, name in (("quantize", "llama-quantize"), ("server", "llama-server")):
+        if not found[key]:
+            found[key] = next((str(p) for p in (ROOT / ".llama-bin").rglob(name + suffix)), None)
     src = Path(os.environ.get("LLAMA_CPP_DIR", ROOT / ".llama.cpp"))
     conv = src / "convert_hf_to_gguf.py"
     found["convert"] = str(conv) if conv.exists() else None
@@ -62,10 +67,33 @@ def fetch_converter(dest: Path | None = None) -> Path:
 
 
 def fetch_binaries() -> dict:
-    """Linux/Colab: download the prebuilt CPU build of the pinned tag (no compile)."""
-    if platform.system() != "Linux":
+    """Download the pinned prebuilt binaries on Linux or Windows (no compile)."""
+    system = platform.system()
+    if system not in ("Linux", "Windows"):
         raise RuntimeError("on macOS: `brew install llama.cpp` (ships llama-quantize and llama-server)")
     dest = ROOT / ".llama-bin"
+    if system == "Windows":
+        backend = os.environ.get("N21_LLAMA_BACKEND", "cuda" if shutil.which("nvidia-smi") else "cpu")
+        if backend not in ("cuda", "cpu", "vulkan"):
+            raise ValueError("N21_LLAMA_BACKEND must be cuda, cpu or vulkan")
+        cuda = backend == "cuda"
+        flavour = "win-cuda-12.4-x64" if cuda else f"win-{backend}-x64"
+        assets = [f"llama-{LLAMA_TAG}-bin-{flavour}.zip"]
+        if cuda:
+            assets.append("cudart-llama-bin-win-cuda-12.4-x64.zip")
+        dest.mkdir(exist_ok=True)
+        for name in assets:
+            marker = dest / (name + ".done")
+            if not marker.exists():
+                archive = dest / name
+                url = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_TAG}/{name}"
+                print(f"downloading {url}", flush=True)
+                urllib.request.urlretrieve(url, archive)
+                with zipfile.ZipFile(archive) as z:
+                    z.extractall(dest)
+                marker.touch()
+        binaries = {p.name: str(p) for p in dest.rglob("llama-*.exe")}
+        return {"quantize": binaries.get("llama-quantize.exe"), "server": binaries.get("llama-server.exe")}
     if not list(dest.rglob("llama-server")):
         dest.mkdir(exist_ok=True)
         # GPU box (Colab T4): the CUDA build, so -ngl 99 serves on the GPU; otherwise the CPU build.

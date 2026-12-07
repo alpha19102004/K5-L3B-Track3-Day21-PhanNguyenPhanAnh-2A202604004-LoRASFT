@@ -39,6 +39,30 @@ class Config:
     out: str = "adapters/n21-lora"
     data: str | None = None                # free track: your own dataset (JSONL / hf:…); None = LogiX pool
     mask: str = "last"                     # free track: "last" (one row per assistant turn) | "all-assistant"
+    sparse_loss: bool = False              # Qwen3: project only positions that predict supervised labels
+
+
+def decision_loss(model, inputs, num_items_in_batch=None):
+    """Same causal cross-entropy/mask, without vocabulary logits for ignored context positions.
+
+    Qwen3's logits_to_keep selects hidden states before the large vocabulary projection. Position i
+    predicts label i+1; select the union across the batch and retain -100 for other batch members.
+    The full context still goes through the transformer, including every tool observation.
+    """
+    import torch.nn.functional as F
+
+    labels = inputs["labels"]
+    keep = (labels[:, 1:] != IGNORE).any(dim=0).nonzero(as_tuple=True)[0]
+    if keep.numel() == 0:
+        raise ValueError("batch has no supervised next-token labels")
+    model_inputs = {k: v for k, v in inputs.items() if k != "labels"}
+    outputs = model(**model_inputs, logits_to_keep=keep)
+    targets = labels[:, keep + 1]
+    summed = F.cross_entropy(outputs.logits.float().reshape(-1, outputs.logits.shape[-1]),
+                             targets.reshape(-1), ignore_index=IGNORE, reduction="sum")
+    denominator = num_items_in_batch if num_items_in_batch is not None else (targets != IGNORE).sum()
+    loss = summed / denominator
+    return loss, outputs
 
 
 def build_dataset(tok, cfg: Config):
@@ -111,11 +135,12 @@ class Collator:
 def train(cfg: Config) -> dict:
     import torch
     from peft import LoraConfig, get_peft_model
-    from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainerCallback, TrainingArguments
+    from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainerCallback, TrainingArguments, set_seed
 
     from .device import pick
 
     dev = pick()
+    set_seed(cfg.seed)
     print(f"device: {dev.note}")
     tok = AutoTokenizer.from_pretrained(cfg.model_id)
     if tok.pad_token_id is None:
@@ -156,7 +181,13 @@ def train(cfg: Config) -> dict:
         report_to=[], seed=cfg.seed, bf16=dev.precision == "bf16", fp16=dev.precision == "fp16",
         use_cpu=dev.device == "cpu", remove_unused_columns=False, dataloader_pin_memory=False,
     )
-    trainer = Trainer(model=model, args=args, train_dataset=ds, data_collator=Collator(tok.pad_token_id),
+    class DecisionTrainer(Trainer):
+        def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+            loss, outputs = decision_loss(model, inputs, num_items_in_batch)
+            return (loss, outputs) if return_outputs else loss
+
+    trainer_type = DecisionTrainer if cfg.sparse_loss else Trainer
+    trainer = trainer_type(model=model, args=args, train_dataset=ds, data_collator=Collator(tok.pad_token_id),
                       callbacks=[Log()])
     t0 = time.time()
     trainer.train()

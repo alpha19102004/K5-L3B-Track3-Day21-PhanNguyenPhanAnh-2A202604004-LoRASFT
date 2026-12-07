@@ -1,0 +1,8 @@
+{
+  "tests": 47,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "wall_s": 20.063,
+  "command": "docker exec lab21-lorasft python -m pytest -q tests -p no:cacheprovider --junitxml=results/tests.xml"
+}

@@ -36,6 +36,8 @@ ap.add_argument("--limit", type=int, help="first N dev tasks per contract")
 ap.add_argument("--many", action="store_true", help="also run many-shot (3 × examples): slower, longer prompts")
 ap.add_argument("--label", default="live", choices=["live", "recorded"])
 ap.add_argument("--batch", type=int, default=16)
+ap.add_argument("--merge-eval", action="store_true", help="merge LoRA into the evaluation model to avoid per-token adapter overhead")
+ap.add_argument("--resume", action="store_true", help="reuse completed runs only when model, IDs and decoding settings match")
 # free track
 ap.add_argument("--bench", help="free track: your benchmark (JSONL / .py / hf:…) → compare on it instead of LogiX")
 ap.add_argument("--data", help="free track: training data, for the base's few-shot examples (default data/custom/train.jsonl)")
@@ -43,7 +45,7 @@ ap.add_argument("--model", default="Qwen/Qwen3-0.6B", help="free track: the base
 ap.add_argument("--scorer", default="exact", help="free track: default scorer for items without one")
 ap.add_argument("--threshold", type=float, help="free track: score ≥ threshold counts as PASS (default 1, chrf 0.5)")
 ap.add_argument("--shots", type=int, default=4, help="free track: few-shot examples for the base")
-ap.add_argument("--max-new", type=int, default=256)
+ap.add_argument("--max-new", type=int, default=160)
 ap.add_argument("--regress", default="logix-sql", help='free track: "logix-sql" | a second benchmark | "none"')
 a = ap.parse_args()
 if a.bench:
@@ -56,14 +58,29 @@ dev = [t for t in data.load_tasks() if t["split"] == "dev"]
 pick = lambda c: [t for t in dev if t["contract"] == c][: a.limit] if a.limit else [t for t in dev if t["contract"] == c]
 
 runs = []
-base = HFBackend()
+base = HFBackend(model_id=a.model)
 for mode in ["zero", "few"] + (["many"] if a.many else []):
     runs.append(("base", a.trained, mode, base))
 runs.append(("base", other, "few", base))
 results = []
+def run_or_resume(name, backend, tasks, contract, mode, label):
+    path = ROOT / "results" / f"{name}.json"
+    if a.resume and path.exists():
+        cached = json.loads(path.read_text(encoding="utf-8"))
+        wanted = {"task_ids": sorted(t["task_id"] for t in tasks), "model": backend.label,
+                  "k": a.k, "temperature": a.temperature, "mode": mode, "label": label,
+                  "max_new_tokens": a.max_new, "batch_size": a.batch}
+        different = [key for key, value in wanted.items() if cached.get(key) != value]
+        if different:
+            raise SystemExit(f"cannot resume {name}: different {different}")
+        print(f"  reuse completed run: {name}", flush=True)
+        return cached
+    return evaluate.run(backend, tasks, contract, mode=mode, k=a.k, temperature=a.temperature,
+                        batch_size=a.batch, label=label, max_new_tokens=a.max_new)
+
 for who, c, mode, be in runs:
     banner(f"{who} · {c} · {mode}")
-    r = evaluate.run(be, pick(c), c, mode=mode, k=a.k, temperature=a.temperature, batch_size=a.batch, label="live")
+    r = run_or_resume(f"{who}-{c}-{mode}", be, pick(c), c, mode, "live")
     r["name"] = f"{who}-{c}-{mode}"
     evaluate.save(r, r["name"])
     results.append(r)
@@ -79,14 +96,15 @@ try:
 except ImportError:
     pass
 
-adapted = HFBackend(adapter=str(ROOT / a.adapter))
+adapted = HFBackend(model_id=a.model, adapter=str(ROOT / a.adapter), merge_adapter=a.merge_eval)
 for c, mode in ((a.trained, "zero"), (other, "few")):
     banner(f"adapted · {c} · {mode}")
-    r = evaluate.run(adapted, pick(c), c, mode=mode, k=a.k, temperature=a.temperature, batch_size=a.batch, label=a.label)
+    r = run_or_resume(f"adapted-{c}-{mode}", adapted, pick(c), c, mode, a.label)
     r["name"] = f"adapted-{c}-{mode}"
     r["adapter"] = a.adapter
     r["adapter_origin"] = "instructor" if a.label == "recorded" else "student"
     r["evaluation"] = "live"
+    r["adapter_merged_for_evaluation"] = a.merge_eval
     evaluate.save(r, r["name"])
     results.append(r)
 
@@ -97,6 +115,7 @@ reg_a = next(r for r in results if r["name"] == f"adapted-{other}-few")
 assert ad["task_ids"] == best["task_ids"], "base and adapted must be scored on the same task IDs"
 verdict = {
     "trained_contract": a.trained, "best_base_prompt": best["mode"], "k": a.k,
+    "adapter_merged_for_evaluation": a.merge_eval,
     "pass_k": {"base_best": best["pass_k"], "adapted": ad["pass_k"]},
     "tokens_per_solved": {"base_best": best["tokens_per_solved"], "adapted": ad["tokens_per_solved"]},
     "regression": {"contract": other, "base": reg_b["pass_k"], "adapted": reg_a["pass_k"],

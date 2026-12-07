@@ -1,0 +1,24 @@
+{
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+  "python": "3.10.22 (main, Oct  6 2026, 02:06:23) [GCC 12.2.0]",
+  "executable": "/usr/local/bin/python",
+  "packages": {
+    "torch": "2.7.1+cu118",
+    "transformers": "5.3.0",
+    "peft": "0.21.3",
+    "accelerate": "1.15.0",
+    "numpy": "2.2.6",
+    "tokenizers": "0.22.2",
+    "gguf": "0.19.0",
+    "pytest": "9.2.0"
+  },
+  "torch_import": true,
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "gpu_memory_bytes": 6441926656,
+  "capability": [
+    8,
+    6
+  ],
+  "cuda_version": "11.8"
+}

@@ -1,0 +1,17 @@
+{
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "python": "3.12.16 (main, Nov  5 2026, 07:58:20) [GCC 14.2.0]",
+  "executable": "/usr/local/bin/python",
+  "packages": {
+    "torch": "2.9.1+cpu",
+    "transformers": "5.26.0",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "numpy": "2.5.5",
+    "tokenizers": "0.23.3",
+    "gguf": "0.19.0",
+    "pytest": "9.2.0"
+  },
+  "torch_import": true,
+  "cuda_available": false
+}

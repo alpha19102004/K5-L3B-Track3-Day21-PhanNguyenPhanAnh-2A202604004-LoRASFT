@@ -1,0 +1,20 @@
+{
+ "trained_contract": "tool",
+ "best_base_prompt": "few",
+ "k": 3,
+ "adapter_merged_for_evaluation": true,
+ "pass_k": {
+  "base_best": 0.35,
+  "adapted": 0.95
+ },
+ "tokens_per_solved": {
+  "base_best": 10341,
+  "adapted": 3154
+ },
+ "regression": {
+  "contract": "sql",
+  "base": 0.1,
+  "adapted": 0.35,
+  "delta": 0.25
+ }
+}

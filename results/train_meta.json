@@ -1,0 +1,148 @@
+{
+ "config": {
+  "model_id": "Qwen/Qwen3-0.6B",
+  "contracts": [
+   "tool"
+  ],
+  "r": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "target_modules": "all-linear",
+  "lr": 0.0002,
+  "epochs": 1.0,
+  "effective_batch": 8,
+  "batch_size": 1,
+  "max_length": 1536,
+  "warmup_steps": 10,
+  "seed": 21,
+  "max_rows": null,
+  "out": "adapters/n21-lora",
+  "data": null,
+  "mask": "last",
+  "sparse_loss": true
+ },
+ "device": {
+  "device": "cuda",
+  "precision": "bf16",
+  "note": "NVIDIA GeForce RTX 3050 6GB Laptop GPU: Ampere+ → bf16"
+ },
+ "dataset": {
+  "read": 1058,
+  "after_verdict_filter": 782,
+  "after_dedupe": 727,
+  "rows": 1040,
+  "tokens": 1118648,
+  "supervised_tokens": 34400,
+  "supervised_share": 0.0308
+ },
+ "trainable_params": 10092544,
+ "total_params": 761724928,
+ "steps": 130,
+ "wall_s": 993.8,
+ "loss_log": [
+  {
+   "step": 5,
+   "loss": 0.6799
+  },
+  {
+   "step": 10,
+   "loss": 0.4767
+  },
+  {
+   "step": 15,
+   "loss": 0.2929
+  },
+  {
+   "step": 20,
+   "loss": 0.1659
+  },
+  {
+   "step": 25,
+   "loss": 0.0879
+  },
+  {
+   "step": 30,
+   "loss": 0.047
+  },
+  {
+   "step": 35,
+   "loss": 0.0245
+  },
+  {
+   "step": 40,
+   "loss": 0.0259
+  },
+  {
+   "step": 45,
+   "loss": 0.0125
+  },
+  {
+   "step": 50,
+   "loss": 0.0173
+  },
+  {
+   "step": 55,
+   "loss": 0.0134
+  },
+  {
+   "step": 60,
+   "loss": 0.0056
+  },
+  {
+   "step": 65,
+   "loss": 0.0049
+  },
+  {
+   "step": 70,
+   "loss": 0.0064
+  },
+  {
+   "step": 75,
+   "loss": 0.0028
+  },
+  {
+   "step": 80,
+   "loss": 0.0172
+  },
+  {
+   "step": 85,
+   "loss": 0.0172
+  },
+  {
+   "step": 90,
+   "loss": 0.0139
+  },
+  {
+   "step": 95,
+   "loss": 0.0024
+  },
+  {
+   "step": 100,
+   "loss": 0.0017
+  },
+  {
+   "step": 105,
+   "loss": 0.0017
+  },
+  {
+   "step": 110,
+   "loss": 0.0062
+  },
+  {
+   "step": 115,
+   "loss": 0.0023
+  },
+  {
+   "step": 120,
+   "loss": 0.0023
+  },
+  {
+   "step": 125,
+   "loss": 0.0017
+  },
+  {
+   "step": 130,
+   "loss": 0.0042
+  }
+ ]
+}

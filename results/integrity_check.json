@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "recomputed_from_raw_trials": {
+    "adapted-sql-few.json": {
+      "trials": 60,
+      "passed": 21,
+      "total_tokens": 30603,
+      "pass_k": 0.35
+    },
+    "adapted-tool-zero.json": {
+      "trials": 60,
+      "passed": 58,
+      "total_tokens": 182960,
+      "pass_k": 0.95
+    },
+    "base-sql-few.json": {
+      "trials": 60,
+      "passed": 18,
+      "total_tokens": 30219,
+      "pass_k": 0.1
+    },
+    "base-tool-few.json": {
+      "trials": 60,
+      "passed": 23,
+      "total_tokens": 237841,
+      "pass_k": 0.35
+    },
+    "base-tool-zero.json": {
+      "trials": 60,
+      "passed": 11,
+      "total_tokens": 104383,
+      "pass_k": 0.15
+    },
+    "export-n21-f16.json": {
+      "trials": 60,
+      "passed": 59,
+      "total_tokens": 183046,
+      "pass_k": 0.95
+    },
+    "export-n21-Q4_K_M.json": {
+      "trials": 60,
+      "passed": 54,
+      "total_tokens": 179013,
+      "pass_k": 0.8
+    }
+  },
+  "same_tool_ids_and_k": true,
+  "same_regression_ids_and_k": true,
+  "strongest_base_selected": true,
+  "export_same_ids_and_k": true
+}

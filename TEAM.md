@@ -1,27 +1,14 @@
-# LAB 21 · Nhóm
+# LAB 21 · Bài cá nhân
 
-Tên nhóm: [điền] · Lớp: [L3A / L3B] · Repo: [điền tên repo theo SUBMISSION.md]
+Tên: Phan Nguyễn Phan Anh · Lớp: L3B · Repo: `K5-L3B-Track3-Day21-PhanNguyenPhanAnh-2A202604004-LoRASFT`
 
 | STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
 |---|---|---|---|---|
-| 1 | [điền] (trưởng nhóm) | [điền] | [điền] | [có / chưa] |
-| 2 | [điền] | [điền] | [điền] | [có / chưa] |
-| 3 | [điền] | [điền] | [điền] | [có / chưa] |
+| 1 | Phan Nguyễn Phan Anh | 2A202604004 | Bài cá nhân | Chưa xác nhận |
 
-Nhóm 1 người chỉ cần điền dòng 1. Xoá các dòng không dùng.
+## PhanNguyenPhanAnh-2A202604004
 
-# Cá nhân
-
-Mỗi thành viên có một mục, đặt tên theo mẫu `## HoVaTen-MSSV` (không dấu).
-
-## NguyenVanA-2201234
-
-- Checkpoint đã làm: [CP1 / CP2 / CP3 / CP4]
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: [số]%
-
-## HoVaTen-MSSV
-
-- Checkpoint đã làm: [điền]
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: [số]%
+- Checkpoint: CP1: hoàn tất; CP2: hoàn tất; CP3: hoàn tất; CP4: hoàn tất.
+- Phần việc: kiểm tra dữ liệu/held-out, mask audit và các mode đối chứng; train LoRA, chạy so sánh live, regression và GGUF. Bổ sung test, notebook Colab, báo cáo và gói artifact; trạng thái thí nghiệm phản ánh đúng các JSON trong `results/`.
+- Đóng góp trong bài cá nhân: 100%.
+- Chưa thao tác nộp LMS hay công bố adapter/GGUF lên dịch vụ bên ngoài.

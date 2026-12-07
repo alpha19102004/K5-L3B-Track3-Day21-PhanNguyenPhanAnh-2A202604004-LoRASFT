@@ -1,0 +1,12 @@
+# Compatible with the existing GPU container's Python 3.10 / CUDA 11.8.
+# Training/evaluation settings remain the same as the lab; actual versions are recorded in results/environment.json.
+torch==2.7.1
+transformers==5.3.0
+peft==0.21.3
+accelerate==1.15.0
+safetensors
+sentencepiece
+jinja2
+numpy
+pytest
+gguf

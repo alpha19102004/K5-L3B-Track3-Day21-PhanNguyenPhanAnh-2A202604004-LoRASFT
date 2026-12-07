@@ -45,8 +45,10 @@ def _episode_start(task, mode, examples):
 
 
 def run(backend, tasks: list[dict], contract: str, mode: str = "zero", k: int = 3, temperature: float = 0.7,
-        batch_size: int = 16, label: str = "live", progress: bool = True) -> dict:
+        batch_size: int = 16, label: str = "live", progress: bool = True, max_new_tokens: int = 160) -> dict:
     tasks = [t for t in tasks if t["contract"] == contract]
+    if not tasks or k < 1 or batch_size < 1:
+        raise ValueError("evaluation needs tasks, k >= 1 and batch_size >= 1")
     world = build_db()
     examples = few_shot_examples(contract, mode)
     eps = []
@@ -65,7 +67,7 @@ def run(backend, tasks: list[dict], contract: str, mode: str = "zero", k: int = 
         for i in range(0, len(active), batch_size):
             chunk = active[i:i + batch_size]
             replies = backend.chat([e["msgs"] for e in chunk], contract, temperature=temperature,
-                                   seed=1000 * step + i)
+                                   seed=1000 * step + i, max_new_tokens=max_new_tokens)
             for e, r in zip(chunk, replies):
                 e["ptok"] += r.prompt_tokens
                 e["ctok"] += r.completion_tokens
@@ -109,7 +111,8 @@ def run(backend, tasks: list[dict], contract: str, mode: str = "zero", k: int = 
     tokens = sum(e["ptok"] + e["ctok"] for e in eps)
     res = {
         "contract": contract, "mode": mode, "model": backend.label, "backend": backend.name, "label": label,
-        "k": k, "temperature": temperature, "n_tasks": len(tasks), "task_ids": sorted(per_task),
+        "k": k, "temperature": temperature, "max_new_tokens": max_new_tokens,
+        "batch_size": batch_size, "n_tasks": len(tasks), "task_ids": sorted(per_task),
         "pass1": round(solved / n_trials, 4),
         "pass_k": round(sum(all(v) for v in per_task.values()) / len(per_task), 4),
         "format": round(sum(e["fmt_ok"] for e in eps) / max(1, sum(e["fmt_n"] for e in eps)), 4),
@@ -122,11 +125,40 @@ def run(backend, tasks: list[dict], contract: str, mode: str = "zero", k: int = 
         # one record per trial, so anyone can recompute pass^k / tokens per solved from the JSON
         "trials": [{"task_id": e["task"]["task_id"], "trial": e["trial"], "turns": e["turns"],
                     "prompt_tokens": e["ptok"], "completion_tokens": e["ctok"], "ok": e["verdict"]["ok"],
+                    "fmt_ok": e["fmt_ok"], "fmt_n": e["fmt_n"],
                     "reason": e["verdict"]["reason"]} for e in eps],
         "samples": [{"task_id": e["task"]["task_id"], "user": e["task"]["user"], "verdict": e["verdict"],
                      "episode": e["msgs"][2:] if contract == "tool" else e["answer"]} for e in eps[: 3 * k: k]],
     }
     return res
+
+
+def subset_result(result: dict, task_ids: list[str]) -> dict:
+    """Recompute a reference on the exact export slice, including tokens from failed trials."""
+    from collections import Counter
+
+    ids = set(task_ids)
+    if not ids or len(ids) != len(task_ids) or not ids.issubset(result["task_ids"]):
+        raise ValueError("export task IDs must be a nonempty, unique subset of the HF reference")
+    trials = [t for t in result["trials"] if t["task_id"] in ids]
+    counts = Counter(t["task_id"] for t in trials)
+    if set(counts) != ids or any(n != result["k"] for n in counts.values()):
+        raise ValueError("the HF reference must contain exactly k trials for each export task")
+    per_task = {tid: sum(t["ok"] for t in trials if t["task_id"] == tid) for tid in sorted(ids)}
+    solved = sum(per_task.values())
+    tokens = sum(t["prompt_tokens"] + t["completion_tokens"] for t in trials)
+    turns = sum(t.get("turns", 1) for t in trials)
+    fmt_n = sum(t.get("fmt_n", 0) for t in trials)
+    return result | {
+        "task_ids": sorted(ids), "n_tasks": len(ids), "trials": trials, "per_task": per_task,
+        "pass1": round(solved / len(trials), 4),
+        "pass_k": round(sum(n == result["k"] for n in per_task.values()) / len(ids), 4),
+        "tokens_per_solved": round(tokens / solved) if solved else None,
+        "prompt_tokens_per_call": round(sum(t["prompt_tokens"] for t in trials) / max(1, turns)),
+        "format": round(sum(t.get("fmt_ok", 0) for t in trials) / fmt_n, 4) if fmt_n else None,
+        "failures": Counter(t.get("reason", "benchmark score below threshold") for t in trials if not t["ok"]).most_common(6),
+        "samples": [s for s in result.get("samples", []) if s["task_id"] in ids],
+    }
 
 
 def _sql_wellformed(text: str) -> bool:

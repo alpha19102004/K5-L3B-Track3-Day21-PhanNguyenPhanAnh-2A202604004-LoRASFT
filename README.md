@@ -1,5 +1,13 @@
 # LAB 21 · LoRA SFT trên model 0.6B vs base cùng cỡ
 
+**Bài cá nhân: Phan Nguyễn Phan Anh · 2A202604004 · L3B.** Xem [báo cáo và trạng thái thực nghiệm](submission/REPORT.md), [mask audit](submission/mask_audit.md) và [thẻ dữ liệu](submission/DATA_CARD.md).
+
+**Đã hoàn thành CP1–CP4.** Train trên RTX 3050 6 GB qua Docker Linux: 1.040 row, 1 epoch, 16,56 phút. Trên 20 task dev × 3 lượt, **tool pass^3: base few-shot 0,35 → adapted zero-shot 0,95**; SQL regression: **0,10 → 0,35**. GGUF F16 giữ **0,95**; Q4_K_M đạt **0,80**, dung lượng 396,7 MB. Kết quả gốc: [summary](results/summary.md), [export](results/export.json); 47 test PASS.
+
+**Lấy bài tại [file ZIP](out/Lab21-PhanNguyenPhanAnh-2A202604004.zip)**: mã, dữ liệu, báo cáo, kết quả từng lượt, adapter và GGUF Q4. F16 ở `out/n21-f16.gguf`. Chưa upload artifact lên HF/Drive hoặc nộp LMS; các tệp được liên kết trong [báo cáo](submission/REPORT.md).
+
+**Nếu muốn chạy lại:** mở [Lab21_colab.ipynb](notebooks/Lab21_colab.ipynb) trong Colab → chọn **T4 GPU** → bấm **▶** ở ô duy nhất. Mã và dữ liệu đã nằm sẵn trong notebook. Bài hiện tại đã có kết quả train và đánh giá, không cần chạy lại notebook để đọc báo cáo.
+
 **Câu hỏi của buổi lab: model nhỏ đã fine-tune có thắng được chính nó khi dùng prompt tốt nhất không, trên cùng bộ task dev?**
 
 Model `Qwen/Qwen3-0.6B` (Apache-2.0) · dữ liệu: trajectory LogiX-VN từ N19 (LogiX-VN là công ty hư cấu, mọi dữ liệu là synthetic)
